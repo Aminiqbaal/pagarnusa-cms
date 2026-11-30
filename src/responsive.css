@@ -22,17 +22,17 @@ button,a.btn,select,label{touch-action:manipulation}
   main{padding:0 max(14px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
   header.top{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -14px 14px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;gap:8px;border-bottom:1px solid var(--line)}
   header.top h1{order:2;flex:1;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  header.top .who{order:3;width:100%;overflow-x:auto;gap:8px;padding-bottom:2px}
-  .who a.btn,.who button{flex:none}
+  header.top .who{order:3;flex:none;gap:6px}
+  .who .ibtn{width:42px;height:42px;padding:0;min-height:42px}.who .ibtn .lbl{display:none}
   #me{display:none}
 
   /* sasaran sentuh & form */
   input,select,textarea{font-size:16px;min-height:44px}
   textarea{min-height:96px}
   button,a.btn{min-height:44px;font-size:15px;padding:8px 14px}
-  .bar{flex-direction:column;align-items:stretch}
-  .bar input,.bar select{width:100%;flex:none;min-width:0}
-  .bar>button,.bar>a.btn{width:100%}
+  .bar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bar>*{min-width:0;width:100%;flex:none}
+  .bar>input,.bar>button,.bar>a.btn{grid-column:1/-1}
   .grid{grid-template-columns:1fr 1fr;gap:10px}
   .two{grid-template-columns:1fr}
   .stat b{font-size:24px}
@@ -60,5 +60,10 @@ button,a.btn,select,label{touch-action:manipulation}
   table.rt td[data-label=""]{display:block;text-align:left}
   table.rt td.empty{display:block;text-align:center}
   table.rt td .act{gap:8px}
-  table.rt td .act button,table.rt td .act a.btn{flex:1 1 calc(50% - 8px)}
+  table.rt td .act button,table.rt td .act a.btn{flex:0 1 auto;min-height:38px;padding:6px 14px;font-size:14px;border-radius:999px}
+  table.rt td .act button.bad{border-color:var(--bad)}
 }
+
+.login-extra{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.login-extra .apk{margin-top:8px}
+html,body{max-width:100%;overflow-x:clip}

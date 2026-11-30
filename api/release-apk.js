@@ -34,7 +34,8 @@ export default async function handler(req, res) {
     // 3) validasi masukan
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
     const version = String(body.version || ""), notes = String(body.notes || "").slice(0, 200);
-    if (!/^\d+\.\d+\.\d+$/.test(version)) return res.status(400).json({ message: "Format versi harus x.y.z, mis. 1.0.1." });
+    // Versi boleh kosong: workflow menaikkan versi patch sendiri (mis. 1.0.4 -> 1.0.5).
+    if (version && !/^\d+\.\d+\.\d+$/.test(version)) return res.status(400).json({ message: "Format versi harus x.y.z, mis. 1.0.1 (atau kosongkan agar otomatis)." });
     const { GITHUB_TOKEN, GITHUB_REPO } = process.env;
     if (!GITHUB_TOKEN || !GITHUB_REPO) return res.status(500).json({ message: "GITHUB_TOKEN dan GITHUB_REPO belum diatur di Vercel." });
 

@@ -1,15 +1,34 @@
 # Membangun APK Android di GitHub (tanpa Android Studio), menerbitkannya ke GitHub Releases,
 # lalu memperbarui src/release.config.json -> push -> Vercel deploy ulang -> tombol Download APK di web aktif.
-# Jalankan dari: GitHub > tab Actions > "Build APK" > Run workflow, atau dari CMS (menu Rilis aplikasi, khusus Super Admin).
+#
+# OTOMATIS: setiap push ke branch main yang mengubah kode aplikasi (src/, public/, android/, dst.)
+# langsung membangun APK baru dengan versi naik sendiri (patch: 1.0.4 -> 1.0.5). Tidak perlu menekan Run workflow.
+# Lewati build untuk satu push dengan menaruh [skip apk] di pesan commit.
+# MANUAL (opsional): Actions > "Build APK" > Run workflow (versi boleh dikosongkan = otomatis),
+# atau dari CMS (menu Rilis aplikasi, khusus Super Admin).
 name: Build APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "!src/release.config.json"   # berkas ini diubah oleh workflow sendiri; jangan memicu ulang
+      - "public/**"
+      - "assets/**"
+      - "android/**"
+      - "index.html"
+      - "vite.config.js"
+      - "capacitor.config.json"
+      - "package.json"
+      - "package-lock.json"
   workflow_dispatch:
     inputs:
       version:
-        description: "Versi baru (x.y.z), mis. 1.0.1"
-        required: true
+        description: "Versi baru (x.y.z). Kosongkan untuk naik otomatis (patch)."
+        required: false
         type: string
+        default: ""
       notes:
         description: "Catatan rilis (opsional)"
         required: false
@@ -25,11 +44,17 @@ concurrency:
 
 jobs:
   apk:
+    # Jangan membangun untuk commit rilis buatan bot atau commit bertanda [skip apk].
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.actor != 'github-actions[bot]' &&
+       !startsWith(github.event.head_commit.message, 'chore(release)') &&
+       !contains(github.event.head_commit.message, '[skip apk]'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      VERSION: ${{ inputs.version }}
-      NOTES: ${{ inputs.notes }}
+      INPUT_VERSION: ${{ inputs.version }}
+      INPUT_NOTES: ${{ inputs.notes }}
       VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
       VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
       VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
@@ -38,16 +63,31 @@ jobs:
       VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
       VITE_SITE_URL: ${{ secrets.VITE_SITE_URL }}
     steps:
+      # Ambil ujung branch (bukan SHA pemicu) agar build antrean selalu memakai versi terbaru
+      # dan commit rilis dari build sebelumnya.
       - uses: actions/checkout@v4
-
-      - name: Validasi versi
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Format versi harus x.y.z"; exit 1; }
-          test -d android || { echo "Folder android/ belum ada di repo. Jalankan 'npx cap add android' lalu commit folder android."; exit 1; }
+        with:
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Tentukan versi dan catatan rilis
+        run: |
+          test -d android || { echo "Folder android/ belum ada di repo. Jalankan 'npx cap add android' lalu commit folder android."; exit 1; }
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION=$(node -e "const [a,b,c]=require('./src/release.config.json').version.split('.').map(Number); console.log(a+'.'+b+'.'+((c||0)+1))")
+          fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Format versi harus x.y.z (didapat: $VERSION)"; exit 1; }
+          NOTES="$INPUT_NOTES"
+          [ -n "$NOTES" ] || NOTES="$(git log -1 --pretty=%s | cut -c1-120)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "NOTES=$NOTES" >> "$GITHUB_ENV"
+          echo "APK otomatis: versi $VERSION"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -128,7 +168,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_FILE" --clobber
           else
-            gh release create "$TAG" "$APK_FILE" --title "Pagar Nusa CMS $TAG" --notes "${NOTES:-Rilis $TAG}" --target "${{ github.sha }}"
+            gh release create "$TAG" "$APK_FILE" --title "Pagar Nusa CMS $TAG" --notes "${NOTES:-Rilis $TAG}" --target "$(git rev-parse HEAD)"
           fi
 
       - name: Commit konfigurasi rilis (memicu deploy ulang Vercel)

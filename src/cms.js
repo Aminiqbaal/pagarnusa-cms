@@ -2,6 +2,12 @@ import "./style.css";
 import "./responsive.css";
 import { enhanceTables } from "./ui/responsive.js";
 import { apkButtonHTML } from "./components/download-apk.js";
+import { pwaIconBtn, pwaFullBtn } from "./components/pwa-install.js";
+import { icon } from "./ui/icons.js";
+import { getTheme, toggleTheme } from "./ui/theme.js";
+import { art, bannerSVG } from "./ui/native-art.js";
+import releaseCfg from "./release.config.json";
+if (isNative()) import("./native-ui.css");
 import { isNative } from "./native.js";
 import relCfg from "./release.config.json";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, updatePassword, sendPasswordResetEmail } from "firebase/auth";
@@ -64,11 +70,13 @@ const auditChange = (a) => (a.aksi === "RESET_PASSWORD" ? "Reset kata sandi ke d
 
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 3800); }
 const fail = (e) => toast("Gagal: " + errMsg(e));
-function dlg(html) { const d = $("#dlg"); d.innerHTML = html; d.showModal(); }
+function dlg(html, cls = "") { const d = $("#dlg"); d.className = cls; d.innerHTML = html; d.showModal(); }
 const closeDlg = () => $("#dlg").close();
 function modal(title, body, onSave, label = "Simpan", after) {
-  dlg(`<h2>${title}</h2>${body}<div class="btns"><button id="c">Batal</button><button class="pri" id="ok">${label}</button></div>`);
+  if (isNative()) dlg(`<div class="dhead"><button class="dback" id="dback" aria-label="Kembali">${icon("back", 24)}</button><h2>${title}</h2></div><div class="dbody">${body}</div><div class="btns"><button id="c">Kembali</button><button class="pri" id="ok">${label}</button></div>`, "page");
+  else dlg(`<h2>${title}</h2>${body}<div class="btns"><button id="c">Batal</button><button class="pri" id="ok">${label}</button></div>`);
   $("#c").onclick = closeDlg;
+  if ($("#dback")) $("#dback").onclick = closeDlg;
   $("#ok").onclick = async () => { try { if ((await onSave()) !== false) closeDlg(); } catch (e) { fail(e); } };
   after?.();
 }
@@ -109,10 +117,11 @@ function forgotForm() {
 }
 
 function loginScreen() {
+  if (isNative()) return loginNative();
   $("#app").innerHTML = `<div class="card login"><img class="logo logo-lg" src="/logo.png" alt="Logo Pagar Nusa"><h1>CMS Admin</h1><p class="mute">Pagar Nusa Gresik. Masuk dengan akun pengurus.</p>
   <label for="em">Email</label><input id="em" type="email" autocomplete="username">
   <label for="pw">Kata sandi</label><input id="pw" type="password" autocomplete="current-password">
-  <div class="btns"><button class="linkbtn" id="forgot" type="button">Lupa kata sandi?</button><button class="pri" id="go">Masuk</button></div>${apkButtonHTML({ compact: true })}
+  <div class="btns"><button class="linkbtn" id="forgot" type="button">Lupa kata sandi?</button><button class="pri" id="go">Masuk</button></div><div class="login-extra">${apkButtonHTML({ compact: true })}${pwaFullBtn()}</div>
   <p style="text-align:center;margin:14px 0 0"><a class="linkbtn" href="/">← Kembali ke berita</a></p></div>`;
   const go = async () => {
     const em = $("#em").value.trim(), pw = $("#pw").value;
@@ -123,6 +132,26 @@ function loginScreen() {
   };
   $("#go").onclick = go;
   $("#forgot").onclick = forgotForm;
+  $("#pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
+}
+
+function loginNative() {
+  $("#app").innerHTML = `<div class="nauth"><div>
+    <h1>Selamat Datang!<br>PAGAR NUSA CMS</h1><p class="sub">Masuk ke akun Anda</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="Masukkan email" inputmode="email">
+    <label for="pw">Kata sandi</label><div class="pwbox"><input id="pw" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi"><button type="button" id="eye" aria-label="Tampilkan kata sandi">${icon("eyeoff", 20)}</button></div>
+    <div class="forgot"><button class="linkbtn" id="forgot" type="button">Lupa kata sandi?</button></div>
+    <button class="pri nbig" id="go">Masuk</button></div>
+    <div class="nauth-foot"><a class="linkbtn" href="/">← Lihat berita</a><p>Belum punya akun? <b>Hubungi admin unit Anda</b></p><p class="sver">Versi ${esc(releaseCfg.version)}</p></div></div>`;
+  const go = async () => {
+    const em = $("#em").value.trim(), pw = $("#pw").value;
+    if (pw && pw.toLowerCase() === em.toLowerCase()) sessionStorage.setItem("pn_force_pw", "1"); else sessionStorage.removeItem("pn_force_pw");
+    try { await signInWithEmailAndPassword(auth, em, pw); }
+    catch (e) { sessionStorage.removeItem("pn_force_pw"); toast(e.code === "auth/invalid-credential" ? "Email atau kata sandi salah." : "Gagal masuk: " + e.code); }
+  };
+  $("#go").onclick = go;
+  $("#forgot").onclick = forgotForm;
+  $("#eye").onclick = () => { const i = $("#pw"), show = i.type === "password"; i.type = show ? "text" : "password"; $("#eye").innerHTML = icon(show ? "eye" : "eyeoff", 20); };
   $("#pw").onkeydown = (e) => { if (e.key === "Enter") go(); };
 }
 
@@ -239,19 +268,18 @@ const badge = (k) => { const n = k === "ukt" ? todo() : k === "sk" ? skTodo() : 
 
 /* ---------- shell & routing ---------- */
 function shell() {
+  if (isNative()) return nativeShell();
   $("#app").innerHTML = `<aside><div class="brand"><img class="logo" src="/logo.png" alt="Logo Pagar Nusa"><span>Pagar Nusa<small>CMS Admin · Gresik</small></span></div><div class="side-user" id="meSide"></div><nav id="nav"></nav></aside><div class="scrim" id="scrim"></div>
   <main><header class="top"><button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false">☰</button><h1 id="ttl"></h1>
-  <div class="who"><span class="mute" id="me"></span><a class="btn pri" id="blog" href="${esc(siteUrl(S.orgs[S.me.org_id] || {}))}" target="_blank" rel="noopener">Lihat blog</a><button id="th">Tema</button><button id="out">Keluar</button></div></header><section id="view"></section></main>`;
+  <div class="who"><span class="mute" id="me"></span>${pwaIconBtn("ibtn")}<a class="ibtn pri" id="blog" href="${esc(siteUrl(S.orgs[S.me.org_id] || {}))}" target="_blank" rel="noopener" title="Lihat blog" aria-label="Lihat blog">${icon("external")}<span class="lbl">Lihat blog</span></a><button class="ibtn" id="th" title="Ganti tema" aria-label="Ganti tema"></button><button class="ibtn" id="out" title="Keluar" aria-label="Keluar">${icon("logout")}<span class="lbl">Keluar</span></button></div></header><section id="view"></section></main>`;
   $("#out").onclick = logout;
   const setNav = (open) => { document.body.classList.toggle("nav-open", open); $("#burger").setAttribute("aria-expanded", String(open)); };
   $("#burger").onclick = () => setNav(!document.body.classList.contains("nav-open"));
   $("#scrim").onclick = () => setNav(false);
   $("#nav").addEventListener("click", (e) => { if (e.target.closest("a")) setNav(false); }); // pilih menu -> laci menutup
-  $("#th").onclick = () => {
-    const r = document.documentElement;
-    const dark = r.dataset.theme === "dark" || (!r.dataset.theme && matchMedia("(prefers-color-scheme:dark)").matches);
-    r.dataset.theme = dark ? "light" : "dark";
-  };
+  const themeBtn = () => { $("#th").innerHTML = icon(getTheme() === "dark" ? "sun" : "moon") + `<span class="lbl">Tema</span>`; };
+  themeBtn();
+  $("#th").onclick = () => { toggleTheme(); themeBtn(); };
   $("#nav").onclick = (e) => {
     const b = e.target.closest("button[data-grp]");
     if (!b) return;
@@ -294,16 +322,111 @@ function render() {
   if (!S.me || !$("#view")) return;
   const menus = myMenus(), ok = menus.map((m) => m[0]);
   let v = (location.hash || "#dasbor").slice(1);
-  if (v === "pelatihan") v = "pelatihan-pelatih";
-  if (!VIEWS[v] || !ok.includes(v.startsWith("pelatihan-") ? "pelatihan" : v)) v = "dasbor";
-  S.v = v; navRender(menus);
-  $("#ttl").textContent = v.startsWith("pelatihan-") ? "Pelatihan · " + (v === "pelatihan-wasit" ? "Wasit Juri" : "Pelatih") : MENUS.find((m) => m[0] === v)[1];
+  if (v === "pelatihan") v = isNative() ? "m-pelatihan" : "pelatihan-pelatih";
+  const nat = isNative() && NVIEWS[v];
+  const need = v === "m-org" ? ["anggota", "ukt", "sk"].find((k) => ok.includes(k)) : v === "m-pelatihan" ? "pelatihan" : v.startsWith("pelatihan-") ? "pelatihan" : v;
+  if ((!VIEWS[v] && !nat) || !ok.includes(need)) v = "dasbor";
+  S.v = v;
+  if (isNative()) nativeChrome(v); else { navRender(menus); $("#ttl").textContent = v.startsWith("pelatihan-") ? "Pelatihan · " + (v === "pelatihan-wasit" ? "Wasit Juri" : "Pelatih") : MENUS.find((m) => m[0] === v)[1]; }
   const active = document.activeElement?.id;
   if (["profil", "rilis"].includes(v) && ["p1", "p2", "p3", "p4", "p5", "p6", "rv", "rn"].includes(active)) return; // jangan timpa isian yang sedang diketik
-  VIEWS[v]();
+  (isNative() && NVIEWS[v] ? NVIEWS[v] : VIEWS[v])();
   enhanceTables($("#view"));
   if (active === "q") { const q = $("#q"); q?.focus(); q?.setSelectionRange(q.value.length, q.value.length); }
 }
+
+/* ---------- tampilan aplikasi Android (mengikuti template UI/UX) ---------- */
+const NV = {
+  "m-org": ["Organisasi", "dasbor"], "m-pelatihan": ["Pelatihan", "dasbor"], konten: ["Konten", "dasbor"], kategori: ["Kategori Konten", "konten"],
+  anggota: ["Anggota", "m-org"], ukt: ["Verifikasi UKT", "m-org"], sk: ["SK Kepengurusan", "m-org"],
+  "pelatihan-wasit": ["Wasit Juri", "m-pelatihan"], "pelatihan-pelatih": ["Pelatih", "m-pelatihan"], keuangan: ["Keuangan", "dasbor"],
+  profil: ["Profil & Website", "dasbor"], role: ["Role & Menu", "dasbor"], rilis: ["Rilis Aplikasi", "dasbor"], audit: ["Audit Log", "dasbor"],
+};
+const initials = (n) => (n || "?").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+const dLong = (t) => (dt(t) ? dt(t).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "–");
+const exc = (s) => { const x = String(s || "").replace(/\s+/g, " ").trim(); return x.length > 120 ? x.slice(0, 120) + "…" : x; };
+
+function nativeShell() {
+  $("#app").innerHTML = `<div id="nshell" class="nshell">
+    <header class="nbar"><button class="nbackbtn" id="nback" aria-label="Kembali">${icon("back", 24)}</button><h1 id="ttl"></h1></header>
+    <div class="nrow"><div id="nrowl" class="nrowl"></div><button class="navatar" id="navatar" aria-label="Menu akun">${esc(initials(S.me.nama))}</button></div>
+    <div class="nbanner">${bannerSVG}<div class="nbtxt"><b>Halo ${esc(S.me.nama)} 👋</b><span>Welcome to <em>PAGAR NUSA CMS</em></span></div></div>
+    <section id="view"></section></div>`;
+  $("#view").onclick = (e) => { const b = e.target.closest("button[data-act]"); if (b && !b.disabled) ACT[b.dataset.act]?.(b.dataset.id); };
+  $("#nback").onclick = () => { if ((S.hs || []).length > 1) history.back(); else location.hash = "#" + (NV[S.v]?.[1] || "dasbor"); };
+  $("#navatar").onclick = accountSheet;
+  render();
+}
+function nativeChrome(v) {
+  const sh = $("#nshell"); if (!sh) return;
+  const hs = (S.hs ||= []);
+  if (hs[hs.length - 2] === v) hs.pop(); else if (hs[hs.length - 1] !== v) hs.push(v);
+  sh.classList.toggle("home", v === "dasbor");
+  $("#ttl").textContent = NV[v]?.[0] || "";
+  if (v !== "konten") $("#nrowl").innerHTML = "";
+  if (S.nv !== v) { S.nv = v; window.scrollTo(0, 0); }
+}
+function accountSheet() {
+  const ok = myMenus().map((m) => m[0]);
+  const it = (href, ic, label) => `<a class="sitem" href="${href}" data-close>${icon(ic, 22)}<span>${label}</span></a>`;
+  dlg(`<div class="shead"><span class="navatar big">${esc(initials(S.me.nama))}</span><div><b>${esc(S.me.nama)}</b><small>${esc(RL[S.me.role] || "")} · ${esc(orgName(S.me.org_id))}</small></div></div>
+    <div class="slist">
+    ${ok.includes("profil") ? it("#profil", "user", "Profil &amp; website") : ""}${ok.includes("kategori") ? it("#kategori", "tag", "Kategori konten") : ""}
+    ${ok.includes("role") ? it("#role", "shield", "Role &amp; menu") : ""}${ok.includes("rilis") ? it("#rilis", "rocket", "Rilis aplikasi") : ""}${ok.includes("audit") ? it("#audit", "list", "Audit log") : ""}
+    <a class="sitem" href="${esc(siteUrl(S.orgs[S.me.org_id] || {}))}" target="_blank" rel="noopener">${icon("external", 22)}<span>Lihat blog</span></a>
+    <button class="sitem" id="sth">${icon(getTheme() === "dark" ? "sun" : "moon", 22)}<span>${getTheme() === "dark" ? "Mode terang" : "Mode gelap"}</span></button>
+    <button class="sitem out" id="sout">${icon("logout", 22)}<span>Keluar</span></button></div>
+    <button class="sclose" id="sx">Tutup</button><p class="sver">Pagar Nusa CMS · versi ${esc(releaseCfg.version)}</p>`, "sheet");
+  $("#dlg").onclick = (e) => { if (e.target === $("#dlg") || e.target.closest("[data-close]")) closeDlg(); };
+  $("#sx").onclick = closeDlg;
+  $("#sth").onclick = () => { toggleTheme(); closeDlg(); };
+  $("#sout").onclick = () => { closeDlg(); logout(); };
+}
+
+const tile = (h, label, ic, n) => `<a class="ntile" href="#${h}">${ic}<span>${label}</span>${n ? `<i class="nbadge" aria-label="${n} menunggu">${n}</i>` : ""}</a>`;
+function homeNative() {
+  const ok = myMenus().map((m) => m[0]);
+  const org = todo() + skTodo();
+  $("#view").innerHTML = `<div class="ngrid">${[
+    ok.includes("konten") && tile("konten", "Konten", art.news),
+    ["anggota", "ukt", "sk"].some((k) => ok.includes(k)) && tile("m-org", "Organisasi", art.org, org),
+    ok.includes("keuangan") && tile("keuangan", "Keuangan", art.money),
+    ok.includes("pelatihan") && tile("m-pelatihan", "Pelatihan", art.gym, plTodo()),
+  ].filter(Boolean).join("")}</div>`;
+}
+function orgNative() {
+  const ok = myMenus().map((m) => m[0]);
+  $("#view").innerHTML = `<div class="nlist1">${[
+    ok.includes("anggota") && tile("anggota", "Anggota", art.idcard),
+    ok.includes("ukt") && tile("ukt", "Verifikasi UKT", art.ukt, todo()),
+    ok.includes("sk") && tile("sk", "SK Kepengurusan", art.sk, skTodo()),
+  ].filter(Boolean).join("")}</div>`;
+}
+function pelNative() {
+  $("#view").innerHTML = `<div class="nlist1">${tile("pelatihan-wasit", "Wasit Juri", art.wasit)}${tile("pelatihan-pelatih", "Pelatih", art.pelatih)}</div>`;
+}
+function kontenNative() {
+  const rows = kontenRows();
+  const units = Object.keys(S.orgs).filter(inScope).sort((a, b) => (S.orgs[a].hierarki_path.length - S.orgs[b].hierarki_path.length) || orgName(a).localeCompare(orgName(b)));
+  $("#nrowl").innerHTML = `<label class="nunit"><span>${esc(orgName(S.ku || S.me.org_id).toUpperCase())}</span>${icon("chevdown", 18)}<select id="ku" aria-label="Pilih unit"><option value="">${esc(orgName(S.me.org_id))} (semua)</option>${units.map((o) => `<option value="${o}" ${S.ku === o ? "selected" : ""}>${esc(orgName(o))}</option>`).join("")}</select></label>`;
+  $("#ku").onchange = (e) => { S.ku = e.target.value; render(); };
+  const card = (x) => {
+    const own = ownsPost(x), pub = x.status === "published";
+    return `<article class="kcard"><div class="krow"><b class="kdate">${dLong(x.created_at)}</b><span class="kst">Status : <span class="pl ${pub ? "blue" : "yellow"}">${pub ? "Terbit" : "Draf"}</span>${x.publik ? '<span class="pl green">Web</span>' : ""}</span></div>
+    <div class="ktitle">${esc(x.judul)}</div><div class="kex">${esc(exc(x.konten_html))}</div>
+    <div class="kby"><span>Ditulis oleh</span><span>${esc(x.author_nama)}</span></div>
+    <div class="kact">${own
+      ? btn("post-edit", x.id, "Edit", "pl yellow") + btn("post-toggle", x.id, pub ? "Tarik" : "Terbitkan", "pl orange") + btn("post-web", x.id, x.publik ? "Sembunyi Web" : "Tampil Web", "pl grey") + btn("post-del", x.id, "Hapus", "pl red")
+      : `<span class="pl grey">Dari atas</span>${x.publik ? postLink(x).replace('class="btn"', 'class="pl grey"') : ""}`}</div></article>`;
+  };
+  $("#view").innerHTML = `<div class="nfilter"><input id="q" type="search" placeholder="Cari judul" value="${esc(S.q)}">
+    <select id="fst" aria-label="Status"><option value="">Semua</option><option value="published" ${S.fs === "published" ? "selected" : ""}>Terbit</option><option value="draft" ${S.fs === "draft" ? "selected" : ""}>Draf</option></select></div>
+    <div class="nlist">${rows.length ? rows.map(card).join("") : `<div class="nempty">${art.news}<p>Belum ada konten</p></div>`}</div>
+    <button class="fab" data-act="post-add" aria-label="Tulis konten">${icon("plus", 28)}</button>`;
+  $("#q").oninput = (e) => { S.q = e.target.value; render(); };
+  $("#fst").onchange = (e) => { S.fs = e.target.value; render(); };
+}
+const NVIEWS = { dasbor: homeNative, "m-org": orgNative, "m-pelatihan": pelNative, konten: kontenNative };
 
 /* ---------- dashboard ---------- */
 function dasbor() {
@@ -320,10 +443,11 @@ function dasbor() {
 }
 
 /* ---------- konten ---------- */
-function konten() {
-  const rows = allPosts().filter((x) => (x.judul || "").toLowerCase().includes(S.q.toLowerCase())
-    && (!S.fs || x.status === S.fs) && (!S.fk || x.kategori_id === S.fk)
+const kontenRows = () => allPosts().filter((x) => (x.judul || "").toLowerCase().includes(S.q.toLowerCase())
+    && (!S.fs || x.status === S.fs) && (!S.fk || x.kategori_id === S.fk) && (!S.ku || x.target_org_id === S.ku)
     && (S.sc === "" || (S.sc === "own" ? ownsPost(x) : !ownsPost(x))));
+function konten() {
+  const rows = kontenRows();
   $("#view").innerHTML = `<p class="mute">Konten unit Anda otomatis tampil di semua unit di bawahnya. Konten bertanda “Web” juga tampil di website publik unit tujuan. Konten dari unit di atas hanya bisa dibaca.</p>
   <div class="bar"><input id="q" placeholder="Cari judul" value="${esc(S.q)}">
   <select id="fsc"><option value="">Semua sumber</option><option value="own" ${S.sc === "own" ? "selected" : ""}>Milik unit &amp; bawahan</option><option value="up" ${S.sc === "up" ? "selected" : ""}>Dari unit di atas</option></select>
@@ -1255,19 +1379,20 @@ function rilis() {
   const actions = ok ? `https://github.com/${relCfg.github.owner}/${relCfg.github.repo}/actions/workflows/build-apk.yml` : "";
   $("#view").innerHTML = `<p class="mute">Bangun dan rilis APK Android langsung dari website. Build berjalan di GitHub Actions (±8–15 menit). Setelah selesai, APK terbit di GitHub Releases dan tombol Download APK di web otomatis menyesuaikan setelah Vercel deploy ulang.</p>
   <div class="grid"><div class="card stat"><b>v${esc(relCfg.version)}</b><span>Versi rilis di web saat ini</span></div><div class="card stat"><b>${esc(relCfg.releasedAt || "–")}</b><span>Tanggal rilis</span></div><div class="card stat"><b>${relCfg.sizeMB ? relCfg.sizeMB + " MB" : "–"}</b><span>Ukuran APK</span></div></div>
-  <div class="card">${fld("Versi baru (x.y.z)", "rv", next)}${fld("Catatan rilis (opsional)", "rn", "")}
+  <p class="mute">Build APK <b>berjalan otomatis</b> setiap kali kode aplikasi di GitHub berubah (versi naik sendiri). Form ini hanya untuk memicu build manual.</p>
+  <div class="card">${fld("Versi baru (x.y.z) — kosongkan untuk otomatis, berikutnya v" + next, "rv", "")}${fld("Catatan rilis (opsional)", "rn", "")}
   <div class="btns"><button class="pri" data-act="rilis-go">Bangun &amp; rilis APK</button></div>
   <p class="mini">${ok ? `Pantau prosesnya di <a href="${esc(actions)}" target="_blank" rel="noopener">GitHub Actions</a>.` : "Isi github.owner dan github.repo di src/release.config.json agar tautan pemantauan muncul."} Tombol ini memerlukan fungsi <code>/api/release-apk</code> di Vercel (lihat README).</p></div>`;
 }
 async function rilisGo() {
   const version = val("rv"), notes = val("rn");
-  if (!/^\d+\.\d+\.\d+$/.test(version)) return toast("Format versi harus x.y.z, mis. 1.0.1.");
-  if (!confirm(`Bangun dan rilis APK versi ${version}?`)) return;
+  if (version && !/^\d+\.\d+\.\d+$/.test(version)) return toast("Format versi harus x.y.z, mis. 1.0.1 (atau kosongkan).");
+  if (!confirm(`Bangun dan rilis APK ${version ? "versi " + version : "dengan versi otomatis"}?`)) return;
   try {
     const r = await fetch(`${RELEASE_API}/api/release-apk`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await auth.currentUser.getIdToken()}` }, body: JSON.stringify({ version, notes }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.message || (r.status === 404 ? "Fungsi /api/release-apk tidak ditemukan (hanya ada di Vercel)." : "HTTP " + r.status));
-    toast(`Build APK v${version} dimulai. Pantau di GitHub Actions; hasilnya tampil di web setelah selesai.`);
+    toast(`Build APK${version ? " v" + version : ""} dimulai. Pantau di GitHub Actions; hasilnya tampil di web setelah selesai.`);
   } catch (e) { fail(e); }
 }
 

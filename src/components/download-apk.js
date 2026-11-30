@@ -19,7 +19,8 @@ export function apkButtonHTML({ compact = false } = {}) {
   return `<div class="apk${compact ? " compact" : ""}">
     <a class="apk-btn" href="${esc(apkUrl())}" download="${esc(cfg.fileName)}" rel="noopener" data-apk-version="${esc(cfg.version)}">⬇ Download APK <span class="apk-ver">v${esc(cfg.version)}</span></a>
     <span class="apk-meta">${esc(meta)}</span>
-    ${isIOS() ? '<span class="apk-meta">APK hanya untuk Android. Pengguna iPhone: gunakan versi web.</span>' : '<span class="apk-meta">Izinkan “instal aplikasi dari sumber ini” saat diminta Android.</span>'}
-    ${cfg.notes ? `<span class="apk-meta">${esc(cfg.notes)}</span>` : ""}</div>`;
+    <details class="apk-more"><summary>Cara memasang</summary>
+      <p>${isIOS() ? "APK hanya untuk Android. Pengguna iPhone: gunakan versi web (Pasang sebagai aplikasi)." : "Izinkan “instal aplikasi dari sumber ini” saat diminta Android."}</p>
+      ${cfg.notes ? `<p>${esc(cfg.notes)}</p>` : ""}</details></div>`;
 }
 export function mountApkButton(el, opts) { if (el) el.innerHTML = apkButtonHTML(opts); }

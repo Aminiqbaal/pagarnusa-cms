@@ -1,0 +1,162 @@
+/* =====================================================================
+   Tampilan APLIKASI ANDROID saja (class html.native). Web tidak terpengaruh.
+   Mengikuti template "Pagar Nusa CMS APK UI/UX": putih bersih, kartu berbingkai hitam,
+   tombol pil, hijau tua #19411d untuk aksi utama, hijau cerah #1fc038 untuk Submit & tombol +.
+   ===================================================================== */
+@font-face{font-family:"Montserrat";src:url(/fonts/Montserrat-var.woff) format("woff");font-weight:100 900;font-display:swap}
+
+html.native{
+  --bg:#fff;--surf:#fff;--ink:#0c0c0c;--mute:#6b7280;--line:#d9d9d9;--acc:#19411d;--bad:#d63a3a;
+  --ok:#14702a;--okbg:#d9f6df;--warnbg:#fff3a8;--gold:#7a5f00;--goldbg:#fff3a8;--badbg:#fde0e0;
+  --n-green:#1fc038;--n-red:#ef4b4b;--n-yellow:#fff200;--n-orange:#ffa56e;--n-blue:#a0c1ff;--n-grey:#dcdcdc;--n-frame:#111;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+html.native[data-theme="dark"]{
+  --bg:#0f1512;--surf:#18211c;--ink:#eef2ef;--mute:#9aa8a0;--line:#33413a;--acc:#4cbf93;--bad:#ef8a80;
+  --ok:#6fd49b;--okbg:#17402b;--warnbg:#3a3114;--gold:#e0b64e;--goldbg:#3a3114;--badbg:#44211d;--n-frame:#cfd8d2;
+}
+html.native body{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;-webkit-tap-highlight-color:transparent}
+html.native #app{display:block;min-height:100vh;min-height:100dvh}
+html.native h1,html.native h2,html.native .sec,html.native .stat b,html.native .brand{font-family:inherit}
+
+/* ---------- komponen dasar (berlaku di semua layar dalam) ---------- */
+html.native input,html.native select,html.native textarea{background:var(--surf);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:11px 12px;font-size:14px;color:var(--ink)}
+html.native input::placeholder,html.native textarea::placeholder{color:#9a9a9a}
+html.native textarea{min-height:140px;line-height:1.55}
+html.native select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5z' fill='%23555'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+html.native input[type=checkbox],html.native input[type=radio]{min-height:0;width:20px;height:20px;accent-color:var(--acc)}
+html.native label{font-size:14px;font-weight:500;color:var(--ink);margin:14px 0 6px}
+html.native .cb{font-weight:500}
+html.native button,html.native a.btn{border:1px solid var(--n-frame);border-radius:999px;background:var(--surf);color:var(--ink);font-weight:600;font-size:13.5px;min-height:40px;padding:6px 16px;text-decoration:none}
+html.native button.pri,html.native a.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+html.native button.bad{background:#f08a8a;border-color:var(--n-frame);color:#111}
+html.native button.linkbtn,html.native a.linkbtn{border:0;background:none;color:var(--ink);font-weight:500;text-decoration:none;min-height:0;padding:6px 0}
+html.native .card{border:1px solid var(--n-frame);border-radius:8px;padding:14px}
+html.native .mute{font-size:12.5px;line-height:1.5}
+html.native .pill{border:1px solid var(--n-frame);color:#111;background:var(--n-grey);font-size:12px;padding:1px 10px}
+html.native .pill.ok{background:#b7f0c2}html.native .pill.warn{background:var(--n-yellow)}html.native .pill.bad{background:#f4a3a3}html.native .pill.role{background:#bfe0ff}
+html.native .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+html.native .bar>*{min-width:0;width:100%}html.native .bar>input,html.native .bar>button,html.native .bar>a.btn{grid-column:1/-1}
+html.native .grid{grid-template-columns:1fr 1fr;gap:12px}
+html.native .stat b{font-size:22px;font-weight:800}
+html.native .two{grid-template-columns:1fr}
+html.native .sec{font-size:16px;font-weight:700}
+html.native .empty{color:var(--mute)}
+html.native table.rt tr{border:1px solid var(--n-frame);border-radius:8px;background:var(--surf);padding:6px 12px}
+html.native table.rt td .act button,html.native table.rt td .act a.btn{min-height:34px;padding:4px 14px;font-size:12.5px}
+html.native .tw{border:0;background:none}
+html.native #toast{background:#111;color:#fff;border-radius:999px;font-size:13px;font-weight:500;max-width:90vw;text-align:center}
+
+/* ---------- kerangka ---------- */
+html.native .nshell{max-width:560px;margin:0 auto;padding:6px 20px calc(96px + var(--safe-b))}
+html.native .nbar{display:flex;align-items:center;gap:14px;min-height:52px}
+html.native .nshell.home .nbar{display:none}
+html.native .nbar h1{margin:0;font-size:17px;font-weight:700;flex:1;min-width:0}
+html.native .nbackbtn{width:40px;height:40px;min-height:40px;padding:0;border:0;background:none;display:grid;place-items:center;margin-left:-8px;border-radius:50%}
+html.native .nrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px;min-height:40px}
+html.native .nshell.home .nrow{margin-top:14px}
+html.native .nrowl{flex:1;min-width:0}
+html.native .navatar{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid var(--surf);background:var(--acc);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);flex:none}
+html.native .navatar.big{width:52px;height:52px;font-size:17px}
+html.native .nunit{position:relative;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:16px;max-width:100%}
+html.native .nunit span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.native .nunit select{position:absolute;inset:0;width:100%;height:100%;opacity:0;min-height:0;padding:0}
+
+/* banner */
+html.native .nbanner{position:relative;overflow:hidden;border-radius:10px;background:#000;min-height:68px;margin-bottom:18px;color:#fff}
+html.native .nbanner-art{position:absolute;right:0;top:0;height:100%;width:auto;min-width:62%}
+html.native .nbtxt{position:relative;display:flex;flex-direction:column;gap:3px;padding:15px 70px 15px 16px}
+html.native .nbtxt b{font-size:13.5px;font-weight:700;line-height:1.3}
+html.native .nbtxt span{font-size:12.5px;font-weight:500}
+html.native .nbtxt em{font-style:normal;color:#22c33a;font-weight:600}
+
+/* ubin menu */
+html.native .ngrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+html.native .nlist1{display:flex;flex-direction:column;gap:14px}
+html.native .ntile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:118px;padding:14px 8px;border:1px solid var(--n-frame);border-radius:6px;background:var(--surf);color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:500;text-align:center;line-height:1.3}
+html.native .nlist1 .ntile{min-height:112px}
+html.native .ntile:active{background:rgba(0,0,0,.05)}
+html.native .nart{width:64px;height:64px}
+html.native .nbadge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--n-red);color:#fff;font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center}
+
+/* daftar konten */
+html.native .nfilter{display:grid;grid-template-columns:1fr 112px;gap:10px;margin-bottom:6px}
+html.native .nfilter select{padding-left:12px}
+html.native .kcard{padding:16px 0 14px;border-bottom:1px solid var(--line)}
+html.native .krow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+html.native .kdate{font-size:14px;font-weight:700}
+html.native .kst{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+html.native .pl{display:inline-flex;align-items:center;justify-content:center;min-height:0;padding:2px 16px;border:1px solid var(--n-frame);border-radius:999px;font-size:13px;font-weight:600;line-height:1.5;color:#111;background:var(--n-grey);text-decoration:none}
+html.native .pl.yellow{background:var(--n-yellow)}html.native .pl.orange{background:var(--n-orange)}html.native .pl.grey{background:var(--n-grey)}
+html.native .pl.red{background:#f28b8b}html.native .pl.blue{background:var(--n-blue)}html.native .pl.green{background:var(--n-green)}
+html.native button.pl{min-height:30px;padding:3px 16px}
+html.native .ktitle{margin-top:10px;font-size:14.5px;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}
+html.native .kex{margin-top:4px;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+html.native .kby{display:grid;grid-template-columns:110px 1fr;gap:8px;margin-top:6px;font-size:13.5px}
+html.native .kby span:last-child{overflow-wrap:anywhere}
+html.native .kact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+html.native .nempty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:64px 0;color:var(--mute);font-weight:500}
+html.native .nempty .nart{width:84px;height:84px}html.native .nempty p{margin:0}
+html.native .fab{position:fixed;right:max(20px,calc(50% - 260px));bottom:calc(24px + var(--safe-b));width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;border:0;background:var(--n-green);color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:20}
+
+/* ---------- form layar penuh (semua modal) ---------- */
+html.native dialog.page{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;padding:0;background:var(--bg)}
+html.native dialog.page[open]{display:flex;flex-direction:column}
+html.native dialog.page .dhead{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;flex:none}
+html.native dialog.page .dhead h2{margin:0;font-size:17px;font-weight:700}
+html.native .dback{width:40px;height:40px;min-height:40px;padding:0;border:0;background:none;display:grid;place-items:center;margin-left:-8px;border-radius:50%}
+html.native dialog.page .dbody{flex:1;overflow-y:auto;padding:0 20px 24px}
+html.native dialog.page .dbody>label:first-child{margin-top:4px}
+html.native dialog.page .btns{flex:none;display:flex;gap:14px;margin:0;padding:12px 20px calc(14px + var(--safe-b));background:var(--bg);border-top:1px solid var(--line)}
+html.native dialog.page .btns button{flex:1;min-height:48px;font-size:15px}
+html.native dialog.page .btns #c{border-color:var(--n-red);color:var(--n-red);background:var(--surf)}
+html.native dialog.page .btns .pri{background:var(--n-green);border-color:var(--n-green);color:#fff}
+html.native dialog::backdrop{background:rgba(0,0,0,.45)}
+
+/* lembar akun (bawah) */
+html.native dialog.sheet{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0 auto;width:100%;max-width:560px;border:0;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b))}
+html.native .shead{display:flex;align-items:center;gap:14px;padding:4px 4px 14px;border-bottom:1px solid var(--line)}
+html.native .shead b{display:block;font-size:15px}html.native .shead small{color:var(--mute);font-size:12.5px}
+html.native .slist{display:flex;flex-direction:column;padding:6px 0}
+html.native .sitem{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--ink);text-decoration:none;font-size:14.5px;font-weight:500;text-align:left;justify-content:flex-start}
+html.native .sitem:active{background:rgba(0,0,0,.05)}html.native .sitem.out{color:var(--n-red)}
+html.native .sclose{width:100%;min-height:46px;margin-top:6px}
+
+/* ---------- login ---------- */
+html.native .nauth{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:calc(56px + env(safe-area-inset-top,0px)) 20px calc(28px + var(--safe-b));max-width:480px;margin:0 auto}
+html.native .nauth h1{margin:0;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.3px}
+html.native .nauth .sub{margin:6px 0 18px;font-size:14px;color:var(--ink)}
+html.native .nauth label{margin:14px 0 6px}
+html.native .pwbox{position:relative}html.native .pwbox input{padding-right:48px}
+html.native .pwbox button{position:absolute;right:2px;top:2px;width:42px;height:42px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center;color:#555}
+html.native .nauth .forgot{text-align:right;margin:8px 0 20px}
+html.native .nbig{width:100%;min-height:50px;font-size:15px;font-weight:500}
+html.native .nauth-foot{text-align:center;font-size:14px}
+html.native .nauth-foot p{margin:10px 0 0}html.native .nauth-foot b{color:var(--n-red);font-weight:500}
+html.native .login{margin:8vh auto;border:0;box-shadow:none;padding:0 4px}
+html.native .login h1{font-size:24px;font-weight:800}
+
+/* ---------- beranda publik (tanpa login) ---------- */
+html.native .nsite{max-width:560px;margin:0 auto;padding:0 20px 40px}
+html.native .nhd{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;min-height:60px;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}
+html.native .nhd b{flex:1;font-size:16.5px;font-weight:800;letter-spacing:.1px}
+html.native .nback{width:40px;height:40px;min-height:40px;padding:0;border:0;background:none;display:grid;place-items:center;margin-left:-8px;border-radius:50%;color:var(--ink)}
+html.native .nlogin{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 20px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-size:14px;font-weight:500}
+html.native .nchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -20px 10px;padding:2px 20px}
+html.native .nchips::-webkit-scrollbar{display:none}
+html.native .nchips a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:1px solid var(--n-frame);border-radius:999px;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600}
+html.native .nchips a.on{background:var(--acc);border-color:var(--acc);color:#fff}
+html.native .ncard{margin-bottom:16px;padding:16px;border:1px solid var(--n-frame);border-radius:8px}
+html.native .nmeta{font-size:13.5px;font-weight:700}
+html.native .ncard h2{margin:10px 0 8px;font-size:26px;line-height:1.15;font-weight:800;overflow-wrap:anywhere}
+html.native .nex{margin:0 0 6px;font-size:14px;overflow-wrap:anywhere}
+html.native .nby{display:flex;flex-direction:column;margin-bottom:12px;font-size:13.5px;color:#8b95b3;overflow-wrap:anywhere}
+html.native .nbtn{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-size:14.5px;font-weight:500}
+html.native .nmain .card{border:1px solid var(--n-frame);border-radius:8px}
+html.native .nmain h2,html.native .nmain h3{font-family:inherit}
+html.native .nmain .art h1{font-family:inherit;font-weight:800}
+html.native .nmain .empty{color:var(--mute)}
+html.native .dback:focus,html.native .sitem:focus,html.native .nbackbtn:focus,html.native dialog :focus:not(:focus-visible){outline:none}
+html.native :focus-visible{outline:2px solid var(--n-green);outline-offset:2px}
+html.native dialog.page .dhead .dback:focus-visible,html.native .sitem:focus-visible{outline:none}
+html.native .sver{margin:10px 0 0;text-align:center;font-size:12px;color:var(--mute)}

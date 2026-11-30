@@ -1,12 +1,19 @@
 // Router: /admin atau aplikasi Capacitor -> CMS; selain itu -> website publik unit.
 import { isNative, initNative } from "./native.js";
+import { initTheme } from "./ui/theme.js";
 initNative();
+initTheme();
+
+// PWA: service worker hanya di web (bukan di dalam aplikasi APK).
+if (!isNative() && "serviceWorker" in navigator && import.meta.env.PROD) {
+  addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => { /* PWA opsional */ }));
+}
 
 // Jangan biarkan layar kosong: bila gagal dimuat, tampilkan penyebabnya.
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function showFatal(err) {
   const app = document.getElementById("app");
-  if (!app || app.childElementCount) return; // hanya bila layar masih kosong
+  if (!app || (app.childElementCount && !app.querySelector("#boot"))) return; // hanya bila layar masih kosong / masih splash
   const msg = String(err?.code || err?.message || err || "Kesalahan tidak diketahui");
   const envHint = /api-key|Konfigurasi Firebase/i.test(msg)
     ? "Berkas .env belum ada saat build. Buat .env (lihat .env.example), lalu build ulang: npm run build && npx cap sync android."

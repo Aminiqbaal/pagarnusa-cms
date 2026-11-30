@@ -148,3 +148,11 @@ Unggah APK ke GitHub Releases sebelum push agar tautan di web tidak sempat 404.
 - Di aplikasi, tombol "Lihat blog" memakai `VITE_SITE_URL` (alamat bawaan di aplikasi adalah `https://localhost`).
 - Jika status bar Android menimpa tajuk, pastikan plugin `@capacitor/status-bar` terpasang (kode sudah mengatur overlay mati).
 - Aplikasi memerlukan internet (Firestore/Auth); belum ada mode offline.
+
+
+## Build APK otomatis & PWA
+
+- **APK otomatis:** setiap push ke `main` yang mengubah kode aplikasi (`src/`, `public/`, `android/`, `assets/`, `index.html`, dst.) memicu workflow *Build APK*. Versi patch naik sendiri (mis. `1.0.4` → `1.0.5`), APK dirilis ke GitHub Releases, lalu `src/release.config.json` diperbarui sehingga tombol Download APK di web ikut berubah. Tambahkan `[skip apk]` di pesan commit untuk melewati build. Menjalankan manual lewat Actions → Build APK tetap bisa (versi boleh kosong).
+- **Isi konten CMS tidak memerlukan APK baru** karena aplikasi membaca Firestore langsung.
+- **PWA:** web dapat dipasang dari browser (tombol ikon unduh di header atau "Pasang sebagai aplikasi" di layar masuk; iPhone: Bagikan → Tambah ke Layar Utama). Berkas: `public/manifest.webmanifest`, `public/sw.js`, `public/icons/`. Mulai dari `/admin`.
+- **Tampilan aplikasi Android** diatur terpisah di `src/native-ui.css` dan blok "tampilan aplikasi Android" di `src/cms.js` (aktif hanya bila `html.native`). Web desktop tidak berubah.
