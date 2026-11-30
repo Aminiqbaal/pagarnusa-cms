@@ -1,16 +1,16 @@
 {
   "app": "Pagar Nusa CMS",
-  "version": "1.0.5",
-  "versionCode": 6,
+  "version": "1.0.6",
+  "versionCode": 7,
   "fileName": "pagar-nusa-cms.apk",
   "github": {
     "owner": "Aminiqbaal",
     "repo": "pagarnusa-cms"
   },
   "downloadUrl": "",
-  "releasedAt": "2026-11-23",
+  "releasedAt": "2026-11-30",
   "minAndroid": "7.0",
-  "sizeMB": 7.6,
+  "sizeMB": 10.8,
   "sha256": "",
-  "notes": "Pagar Nusa CMS"
+  "notes": "UI aplikasi baru, PWA, build APK otomatis"
 }
