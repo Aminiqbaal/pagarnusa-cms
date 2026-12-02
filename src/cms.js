@@ -16,6 +16,7 @@ import {
   addDoc, updateDoc, deleteDoc, setDoc, getDoc, getDocs, writeBatch, runTransaction, serverTimestamp, Timestamp,
 } from "firebase/firestore";
 import { auth, db, secondaryAuth } from "./firebase.js";
+import { registerUnitSurat } from "./unit-surat.js";
 
 /* ---------- konstanta ---------- */
 const RL = { super_admin: "Super Admin", admin_pusat: "Admin Pusat", admin_wilayah: "Admin Wilayah", admin_cabang: "Admin Cabang", admin_pac: "Admin PAC", admin_rayon: "Admin Rayon", admin_ranting: "Admin Ranting", member: "Anggota" };
@@ -37,7 +38,7 @@ const nomorFmt = (f, o) => String(f || DEF_FMT).replace(/\{urut\}/g, String(o.ur
 const PLS = { diajukan: "Diajukan", diverifikasi_pac: "Diverifikasi PAC", menunggu_bayar: "Menunggu verifikasi pembayaran", terdaftar: "Terdaftar", revisi: "Perlu revisi" };
 const PAYS = { menunggu: "Menunggu verifikasi", terverifikasi: "Terverifikasi", ditolak: "Ditolak" };
 const MENUS = [["dasbor", "Dashboard"], ["konten", "Konten"], ["kategori", "Kategori konten"], ["anggota", "Anggota"], ["ukt", "Verifikasi UKT"], ["pelatihan", "Pelatihan"], ["keuangan", "Keuangan"], ["sk", "SK Kepengurusan"], ["profil", "Profil & website"], ["role", "Role & menu"], ["rilis", "Rilis aplikasi"], ["audit", "Audit log"]];
-const defMenus = (r) => (LV[r] >= 4 ? ["dasbor", "konten", "kategori", "anggota", "ukt", "pelatihan", "keuangan", "sk", "profil"] : MENUS.map((m) => m[0]).filter((k) => k !== "rilis" || r === "super_admin"));
+const defMenus = (r) => (LV[r] >= 4 ? ["dasbor", "konten", "kategori", "anggota", "ukt", "pelatihan", "keuangan", "sk", "surat", "profil"] : MENUS.map((m) => m[0]).filter((k) => k !== "rilis" || r === "super_admin"));
 
 const S = {
   me: null, orgs: {}, posts: [], upPosts: {}, cats: [], users: [], ukt: [], kas: [], donOut: [], donIn: [],
@@ -324,7 +325,7 @@ function render() {
   let v = (location.hash || "#dasbor").slice(1);
   if (v === "pelatihan") v = isNative() ? "m-pelatihan" : "pelatihan-pelatih";
   const nat = isNative() && NVIEWS[v];
-  const need = v === "m-org" ? ["anggota", "ukt", "sk"].find((k) => ok.includes(k)) : v === "m-pelatihan" ? "pelatihan" : v.startsWith("pelatihan-") ? "pelatihan" : v;
+  const need = v === "m-org" ? ["anggota", "ukt", "sk", "unit", "surat"].find((k) => ok.includes(k)) : v === "m-pelatihan" ? "pelatihan" : v.startsWith("pelatihan-") ? "pelatihan" : v;
   if ((!VIEWS[v] && !nat) || !ok.includes(need)) v = "dasbor";
   S.v = v;
   if (isNative()) nativeChrome(v); else { navRender(menus); $("#ttl").textContent = v.startsWith("pelatihan-") ? "Pelatihan · " + (v === "pelatihan-wasit" ? "Wasit Juri" : "Pelatih") : MENUS.find((m) => m[0] === v)[1]; }
@@ -389,7 +390,7 @@ function homeNative() {
   const org = todo() + skTodo();
   $("#view").innerHTML = `<div class="ngrid">${[
     ok.includes("konten") && tile("konten", "Konten", art.news),
-    ["anggota", "ukt", "sk"].some((k) => ok.includes(k)) && tile("m-org", "Organisasi", art.org, org),
+    ["anggota", "ukt", "sk", "unit", "surat"].some((k) => ok.includes(k)) && tile("m-org", "Organisasi", art.org, org),
     ok.includes("keuangan") && tile("keuangan", "Keuangan", art.money),
     ok.includes("pelatihan") && tile("m-pelatihan", "Pelatihan", art.gym, plTodo()),
   ].filter(Boolean).join("")}</div>`;
@@ -400,6 +401,8 @@ function orgNative() {
     ok.includes("anggota") && tile("anggota", "Anggota", art.idcard),
     ok.includes("ukt") && tile("ukt", "Verifikasi UKT", art.ukt, todo()),
     ok.includes("sk") && tile("sk", "SK Kepengurusan", art.sk, skTodo()),
+    ok.includes("unit") && tile("unit", "Unit Bawahan", art.unit),
+    ok.includes("surat") && tile("surat", "Surat", art.surat),
   ].filter(Boolean).join("")}</div>`;
 }
 function pelNative() {
@@ -1456,3 +1459,6 @@ const ACT = {
   "type-add": () => typeForm(), "type-edit": (id) => typeForm(id),
   "type-del": (id) => { if (confirm("Hapus tipe role ini?")) run(deleteDoc(doc(db, "role_types", id)).then(() => toast("Tipe role dihapus."))); },
 };
+
+/* ---------- unit bawahan, surat, masa bakti ---------- */
+registerUnitSurat({ S, $, esc, VIEWS, ACT, MENUS, NV: typeof NV !== "undefined" ? NV : null, fld, sel, btn, tbl, modal, toast, fail, run, val, closeDlg, orgName, myTng, render, LV, makePdfPages, jpegBytes, saveBlob, loadImg, GROUPS });

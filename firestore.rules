@@ -37,12 +37,45 @@ service cloud.firestore {
     }
 
     // ---------- Unit (publik dibaca untuk website) ----------
+    // Tangga pengelolaan: Pusat -> Wilayah -> Cabang -> Anak Cabang -> Ranting/Rayon (satu tingkat langsung di bawah).
+    function childTng(p, t) {
+      return (p == 'pusat' && t == 'wilayah') || (p == 'wilayah' && t == 'cabang') || (p == 'cabang' && t == 'pac')
+          || (p == 'pac' && (t == 'ranting' || t == 'rayon'));
+    }
+    function canManageUnits() { return isAdmin() && rlv(role()) <= 3; }
+    function validUnit(d, id) {
+      return d.parent_id == myOrg() && childTng(orgDoc(myOrg()).tingkat, d.tingkat)
+        && d.hierarki_path.size() == orgPath(myOrg()).size() + 1
+        && d.hierarki_path[orgPath(myOrg()).size()] == id
+        && d.hierarki_path.hasAll(orgPath(myOrg()))
+        && d.nama_unit is string && d.nama_unit.size() > 2 && d.nama_unit.size() <= 90
+        && d.kode is string && d.kode.size() > 0 && d.kode.size() <= 25;
+    }
     match /organizations/{id} {
       allow read: if true;
-      allow create, delete: if isAdmin() && isTop();
+      allow create: if canManageUnits() && validUnit(request.resource.data, id);
+      allow delete: if canManageUnits() && resource.data.parent_id == myOrg();
       allow update: if isAdmin() && (isTop()
         || (id == myOrg() && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(['deskripsi','alamat','jadwal_latihan','ketua_nama','sekretaris_nama','kontak_wa','updated_at'])));
+              .hasOnly(['deskripsi','alamat','jadwal_latihan','ketua_nama','sekretaris_nama','kontak_wa','updated_at']))
+        || (canManageUnits() && resource.data.parent_id == myOrg() && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['nama_unit','kode','periode','periode_mulai','periode_selesai','updated_at'])));
+    }
+
+    // ---------- Surat undangan resmi (per unit; tidak dapat dihapus, hanya dibatalkan) ----------
+    match /surat/{id} {
+      allow read: if isAdmin() && resource.data.org_id == myOrg();
+      allow create: if isAdmin() && request.resource.data.org_id == myOrg()
+        && request.resource.data.created_by == request.auth.uid
+        && request.resource.data.hierarki_path == myPath();
+      allow update: if isAdmin() && resource.data.org_id == myOrg() && request.resource.data.org_id == myOrg()
+        && request.resource.data.nomor == resource.data.nomor && request.resource.data.nomor_urut == resource.data.nomor_urut;
+      allow delete: if false;
+    }
+    match /counters_surat/{id} {
+      allow read: if isAdmin() && id == myOrg();
+      allow create: if isAdmin() && id == myOrg() && request.resource.data.n == 1;
+      allow update: if isAdmin() && id == myOrg() && request.resource.data.n == resource.data.n + 1;
     }
 
     // ---------- Pengguna / anggota ----------
