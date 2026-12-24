@@ -1,3 +1,4 @@
+// ui-update-1
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
@@ -124,7 +125,19 @@ service cloud.firestore {
         && inScopeOrg(request.resource.data.target_org_id)
         && request.resource.data.hierarki_path == orgPath(request.resource.data.target_org_id);
       allow delete: if isAdmin() && myOrg() in resource.data.hierarki_path;
-    }
+    
+      // Foto konten (potongan base64 di subkoleksi). Terbaca publik bila tulisan terbit & publik; ditulis hanya admin dalam cakupan.
+      match /foto/{f} {
+        allow read: if (get(/databases/$(db)/documents/posts/$(id)).data.status == 'published'
+            && get(/databases/$(db)/documents/posts/$(id)).data.get('publik', false) == true)
+          || (isAdmin() && myOrg() in get(/databases/$(db)/documents/posts/$(id)).data.hierarki_path);
+        allow create, update: if isAdmin() && myOrg() in get(/databases/$(db)/documents/posts/$(id)).data.hierarki_path
+          && request.resource.data.keys().hasOnly(['i','data'])
+          && request.resource.data.data.size() <= 900000;
+        allow delete: if isAdmin() && myOrg() in get(/databases/$(db)/documents/posts/$(id)).data.hierarki_path;
+      }
+    
+}
 
     match /post_categories/{id} {
       allow read: if signedIn();

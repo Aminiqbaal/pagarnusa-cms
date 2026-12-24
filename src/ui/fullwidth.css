@@ -1,0 +1,7 @@
+/* Website publik: penuh satu layar (tanpa ruang kosong kiri-kanan). Selektor sengaja lebih spesifik agar menang atas site.css. */
+html body .wrap{max-width:none;width:100%;padding-left:clamp(16px,4vw,64px);padding-right:clamp(16px,4vw,64px)}
+html body main.wrap{padding-top:22px;padding-bottom:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px;align-items:start}
+html body main.wrap>*{grid-column:1/-1;margin-top:0;margin-bottom:0}
+html body main.wrap>a.card.post{grid-column:auto;height:100%;margin:0}
+html body main.wrap>h2.sec{margin-top:22px}
+html body .card.art .rc,html body .card.art p{max-width:900px}

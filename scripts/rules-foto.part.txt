@@ -1,0 +1,12 @@
+
+      // Foto konten (potongan base64 di subkoleksi). Terbaca publik bila tulisan terbit & publik; ditulis hanya admin dalam cakupan.
+      match /foto/{f} {
+        allow read: if (get(/databases/$(__DB__)/documents/posts/$(__ID__)).data.status == 'published'
+            && get(/databases/$(__DB__)/documents/posts/$(__ID__)).data.get('publik', false) == true)
+          || (isAdmin() && myOrg() in get(/databases/$(__DB__)/documents/posts/$(__ID__)).data.hierarki_path);
+        allow create, update: if isAdmin() && myOrg() in get(/databases/$(__DB__)/documents/posts/$(__ID__)).data.hierarki_path
+          && request.resource.data.keys().hasOnly(['i','data'])
+          && request.resource.data.data.size() <= 900000;
+        allow delete: if isAdmin() && myOrg() in get(/databases/$(__DB__)/documents/posts/$(__ID__)).data.hierarki_path;
+      }
+    

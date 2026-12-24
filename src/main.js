@@ -1,3 +1,8 @@
+/* ui-update-1 */
+import "./ui/fullwidth.css";
+import "./ui/content.css";
+import "./ui/password-toggle.js";
+import "./ui/post-gallery.js";
 // Router: /admin atau aplikasi Capacitor -> CMS; selain itu -> website publik unit.
 import { isNative, initNative } from "./native.js";
 import { initTheme } from "./ui/theme.js";

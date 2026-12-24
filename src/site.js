@@ -1,3 +1,5 @@
+/* ui-update-1 */
+import { renderContent, stripTags } from "./ui/richtext.js";
 // Website publik per unit: /jawatimur/gresik/manyar/suci  (root "/" = Pimpinan Pusat)
 import "./site.css";
 import { collection, query, where, getDocs, getDoc, doc, documentId, limit } from "firebase/firestore";
@@ -15,7 +17,7 @@ const href = (o) => "/" + (o.url_path || "");
 const date = (t) => (t?.toDate ? t.toDate().toLocaleDateString("id-ID", { dateStyle: "long" }) : "");
 const time = (t) => (t?.toDate ? t.toDate().getTime() : 0);
 const paras = (txt) => String(txt || "").split(/\n\s*\n/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-const excerpt = (t) => { const s = String(t || "").replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
+const excerpt = (t) => { const s = stripTags(t).replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
 const docs = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
 const pubQ = (orgId, n) => query(collection(db, "posts"), where("target_org_id", "==", orgId), where("status", "==", "published"), where("publik", "==", true), limit(n));
 
@@ -44,7 +46,7 @@ function notFound() {
   document.title = "Halaman tidak ditemukan";
   $app.innerHTML = `<main class="wrap"><div class="card" style="margin-top:12vh"><h2 class="sec" style="margin-top:0">Halaman tidak ditemukan</h2><p class="meta">Alamat unit yang Anda tuju tidak tersedia.</p><p><a href="/">Ke beranda Pagar Nusa</a></p></div></main>`;
 }
-const card = (p, org) => `<a class="card post" href="${href(org)}?p=${p.id}"><span class="meta">${date(p.created_at)}${p.kategori_nama ? ` · <span class="pill">${esc(p.kategori_nama)}</span>` : ""}</span>
+const card = (p, org) => `<a class="card post" href="${href(org)}?p=${p.id}">${p.cover ? `<img class="cover" src="${p.cover}" alt="" loading="lazy">` : ""}<span class="meta">${date(p.created_at)}${p.kategori_nama ? ` · <span class="pill">${esc(p.kategori_nama)}</span>` : ""}</span>
   <h3>${esc(p.judul)}</h3><p class="excerpt">${esc(excerpt(p.konten_html))}</p></a>`;
 
 const dlong = (t) => (t?.toDate ? t.toDate().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }) : "");
@@ -74,7 +76,7 @@ async function main() {
     if (!p || p.status !== "published" || !p.publik) return page(org, crumbs, "home", `<div class="card"><p>Tulisan tidak ditemukan.</p><a href="${href(org)}">Kembali</a></div>`);
     document.title = `${p.judul} – ${org.nama_unit}`;
     return page(org, crumbs, "home", `<article class="card art"><span class="meta">${date(p.created_at)} · ${esc(orgFrom(p, byId, org))}${p.kategori_nama ? ` · <span class="pill">${esc(p.kategori_nama)}</span>` : ""}</span>
-      <h1>${esc(p.judul)}</h1>${paras(p.konten_html)}<p class="meta">Ditulis oleh ${esc(p.author_nama || "pengurus")}</p></article><p class="back-link"><a href="${href(org)}">← Kembali ke ${esc(org.nama_unit)}</a></p>`, { back: true });
+      <h1>${esc(p.judul)}</h1><div class="rc">${renderContent(p.konten_html)}</div><p class="meta">Ditulis oleh ${esc(p.author_nama || "pengurus")}</p></article><p class="back-link"><a href="${href(org)}">← Kembali ke ${esc(org.nama_unit)}</a></p>`, { back: true });
   }
 
   if (qs.get("v") === "profil") {

@@ -1,0 +1,19 @@
+/* Konten kaya: tampilan isi, sampul kartu, galeri foto, editor, dan pemilih foto */
+.rc h1{font-size:1.6em;margin:.8em 0 .4em}.rc h2{font-size:1.35em;margin:.8em 0 .4em}.rc h3{font-size:1.15em;margin:.8em 0 .4em}
+.rc p{margin:0 0 1em}.rc ul,.rc ol{margin:0 0 1em;padding-left:1.4em}.rc blockquote{margin:0 0 1em;padding:.4em 1em;border-left:4px solid var(--acc,#1f6b4f);color:var(--mute,#66726b);background:rgba(127,127,127,.08);border-radius:0 8px 8px 0}
+.rc a{color:var(--acc,#1f6b4f)}.rc code,.rc pre{font-family:ui-monospace,Menlo,monospace;background:rgba(127,127,127,.12);border-radius:6px;padding:.1em .35em}.rc pre{padding:.7em;overflow:auto}
+img.cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin:0 0 12px;background:#e6ece7}
+.gal{margin:0 0 18px}.gal img{display:block;cursor:zoom-in;border-radius:12px;background:#e6ece7}
+.gal .hero{width:100%;max-height:70vh;object-fit:cover}
+.gal .more{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.gal .thumbs{width:100%;aspect-ratio:4/3;object-fit:cover}
+.lb{position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;cursor:zoom-out}.lb img{max-width:94vw;max-height:92vh;border-radius:8px}
+img.thumb{float:left;width:56px;height:56px;object-fit:cover;border-radius:8px;margin:0 10px 4px 0;background:#e6ece7}
+.rte-tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--surf)}
+.rte-tb button,.rte-tb select{min-height:34px;min-width:34px;padding:2px 8px;width:auto;font-size:14px}
+.rte{min-height:200px;max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:0 0 8px 8px;padding:10px 12px;background:var(--surf);color:var(--ink);outline:none}
+.rte:focus{border-color:var(--gold,#b88a1e)}.rte:empty:before{content:attr(data-ph);color:var(--mute)}
+.pf{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}
+.pf .ph{position:relative;width:104px;height:78px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#e6ece7}.pf .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pf .ph .x{position:absolute;top:3px;right:3px;min-height:0;min-width:0;width:22px;height:22px;padding:0;border-radius:50%;line-height:1;font-size:15px;background:rgba(0,0,0,.65);color:#fff;border:0}
+.pf .ph .c{position:absolute;left:0;right:0;bottom:0;min-height:0;padding:2px 4px;font-size:11px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:0;text-align:center}
+label.filebtn{display:inline-block;margin:2px 0 10px;padding:8px 14px;border:1px dashed var(--line);border-radius:8px;color:var(--acc);font-size:14px;cursor:pointer}
