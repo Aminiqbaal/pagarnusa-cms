@@ -1,16 +1,16 @@
 {
   "app": "Pagar Nusa CMS",
-  "version": "1.0.7",
-  "versionCode": 8,
+  "version": "1.0.8",
+  "versionCode": 9,
   "fileName": "pagar-nusa-cms.apk",
   "github": {
     "owner": "Aminiqbaal",
     "repo": "pagarnusa-cms"
   },
   "downloadUrl": "",
-  "releasedAt": "2026-12-02",
+  "releasedAt": "2026-12-24",
   "minAndroid": "7.0",
   "sizeMB": 10.9,
   "sha256": "",
-  "notes": "Unit bawahan, surat bernomor, masa bakti"
+  "notes": "Hapus berkas cadangan dari repo"
 }
