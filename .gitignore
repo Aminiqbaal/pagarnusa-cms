@@ -30,3 +30,4 @@ ios/App/build/
 ios/DerivedData/
 **/xcuserdata/
 .DS_Store
+*.bak-ui
