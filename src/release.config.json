@@ -1,16 +1,16 @@
 {
   "app": "Pagar Nusa CMS",
-  "version": "1.0.9",
-  "versionCode": 10,
+  "version": "1.0.10",
+  "versionCode": 11,
   "fileName": "pagar-nusa-cms.apk",
   "github": {
     "owner": "Aminiqbaal",
     "repo": "pagarnusa-cms"
   },
   "downloadUrl": "",
-  "releasedAt": "2026-12-24",
+  "releasedAt": "2026-12-25",
   "minAndroid": "7.0",
-  "sizeMB": 10.9,
+  "sizeMB": 11.5,
   "sha256": "",
-  "notes": "chore(release): APK v1.0.8"
+  "notes": "Editor TinyMCE dan ringkasan satu kalimat"
 }
