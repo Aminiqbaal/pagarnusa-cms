@@ -1,5 +1,6 @@
+/* ui-update-2 */
 /* ui-update-1 */
-import { renderContent, stripTags } from "./ui/richtext.js";
+import { renderContent, stripTags, firstSentence } from "./ui/richtext.js";
 // Website publik per unit: /jawatimur/gresik/manyar/suci  (root "/" = Pimpinan Pusat)
 import "./site.css";
 import { collection, query, where, getDocs, getDoc, doc, documentId, limit } from "firebase/firestore";
@@ -17,7 +18,7 @@ const href = (o) => "/" + (o.url_path || "");
 const date = (t) => (t?.toDate ? t.toDate().toLocaleDateString("id-ID", { dateStyle: "long" }) : "");
 const time = (t) => (t?.toDate ? t.toDate().getTime() : 0);
 const paras = (txt) => String(txt || "").split(/\n\s*\n/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-const excerpt = (t) => { const s = stripTags(t).replace(/\s+/g, " ").trim(); return s.length > 170 ? s.slice(0, 167) + "…" : s; };
+const excerpt = (t) => firstSentence(t);
 const docs = (s) => s.docs.map((d) => ({ id: d.id, ...d.data() }));
 const pubQ = (orgId, n) => query(collection(db, "posts"), where("target_org_id", "==", orgId), where("status", "==", "published"), where("publik", "==", true), limit(n));
 

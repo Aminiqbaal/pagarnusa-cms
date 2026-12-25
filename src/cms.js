@@ -1,3 +1,6 @@
+/* ui-update-2 */
+import { mountEditor, extractImages, prepareContent } from "./ui/tiny.js";
+import { stripTags } from "./ui/richtext.js";
 /* ui-update-1 */
 import "./ui/content.css";
 import { editorHTML, initEditor, editorValue, toEditable } from "./ui/richtext.js";
@@ -476,52 +479,50 @@ function konten() {
 function postForm(id) {
   const x = allPosts().find((p) => p.id === id) || { judul: "", kategori: "berita", kategori_id: "", target_org_id: S.me.org_id, status: "draft", konten_html: "", publik: true };
   const orgs = Object.keys(S.orgs).filter(inScope), cats = visibleCats();
-  let fotos = [], fotoOk = true; // fotoOk=false bila foto lama gagal dimuat: foto tidak disentuh agar tidak terhapus tak sengaja
-  const drawFotos = () => {
-    const box = $("#pf");
-    box.innerHTML = fotos.map((f, i) => `<div class="ph"><img src="${f.data}" alt=""><button type="button" class="x" data-del="${i}" aria-label="Hapus foto">×</button>${i === 0 ? '<span class="c">Sampul</span>' : `<button type="button" class="c" data-cover="${i}">Jadikan sampul</button>`}</div>`).join("") || '<span class="mini">Belum ada foto.</span>';
-    box.querySelectorAll("[data-del]").forEach((b) => (b.onclick = () => { fotos.splice(+b.dataset.del, 1); drawFotos(); }));
-    box.querySelectorAll("[data-cover]").forEach((b) => (b.onclick = () => { fotos.unshift(...fotos.splice(+b.dataset.cover, 1)); drawFotos(); }));
-  };
+  let ed = null, fotoOk = true; // fotoOk=false bila gambar lama gagal dimuat: gambar tidak disentuh agar tidak terhapus tak sengaja
+  const loaded = new Map();     // id gambar lama -> isi (data URL)
   modal(id ? "Edit konten" : "Tulis konten",
     fld("Judul", "f1", x.judul) +
     sel("Jenis", "f2", ["berita", "amalan", "prestasi"].map((k) => [k, k]), x.kategori) +
     sel("Kategori", "f6", [["", "Tanpa kategori"], ...cats.map((c) => [c.id, c.nama])], x.kategori_id || "") +
     sel("Unit sasaran (konten tampil di unit ini dan semua bawahannya)", "f3", orgs.map((o) => [o, orgName(o)]), x.target_org_id) +
-    '<label>Foto (maksimal 6; foto pertama menjadi sampul)</label><div id="pf" class="pf"></div><label class="filebtn">+ Tambah foto<input id="pfile" type="file" accept="image/*" multiple hidden></label>' +
-    "<label>Isi</label>" + editorHTML("f4", toEditable(x.konten_html)) +
+    '<label>Isi (teks dan gambar; gambar pertama menjadi sampul berita)</label><div id="f4w" class="rte-wrap"><p class="mini">Memuat editor…</p></div>' +
     sel("Status", "f5", [["draft", "Draf"], ["published", "Terbit"]], x.status) +
     `<label class="cb"><input type="checkbox" id="f7" ${x.publik !== false ? "checked" : ""}>Tampilkan di website publik unit tujuan</label>`,
     async () => {
       const judul = val("f1");
       if (!judul) { toast("Isi judul terlebih dahulu."); return false; }
-      const html = editorValue("f4");
-      if (!html && !fotos.length) { toast("Isi konten atau tambahkan foto."); return false; }
+      if (!ed) { toast("Editor belum siap, tunggu sebentar."); return false; }
+      const { html, images } = extractImages(await ed.getHtml());
+      if (!stripTags(html) && !images.length) { toast("Isi konten atau tambahkan gambar."); return false; }
+      if (images.length > 12) { toast("Maksimal 12 gambar per konten."); return false; }
+      const fd = images[0] && (images[0].data || loaded.get(images[0].id));
+      const cover = fotoOk ? (fd ? await makeThumb(fd) : "") : x.cover || "";
       const cid = $("#f6").value, t = $("#f3").value;
-      const cover = fotoOk ? (fotos[0] ? await makeThumb(fotos[0].data) : "") : x.cover || "";
-      const data = { judul, kategori: $("#f2").value, kategori_id: cid, kategori_nama: cats.find((c) => c.id === cid)?.nama || "", target_org_id: t, hierarki_path: S.orgs[t].hierarki_path, konten_html: html, cover, jumlah_foto: fotoOk ? fotos.length : x.jumlah_foto || 0, status: $("#f5").value, publik: $("#f7").checked };
+      const data = { judul, kategori: $("#f2").value, kategori_id: cid, kategori_nama: cats.find((c) => c.id === cid)?.nama || "", target_org_id: t, hierarki_path: S.orgs[t].hierarki_path, konten_html: html, cover, jumlah_foto: fotoOk ? images.length : x.jumlah_foto || 0, status: $("#f5").value, publik: $("#f7").checked };
       let pid = id;
       if (id) await updateDoc(doc(db, "posts", id), data);
       else pid = (await addDoc(collection(db, "posts"), { ...data, author_uid: S.me.uid, author_nama: S.me.nama, created_at: serverTimestamp() })).id;
       if (fotoOk) {
-        const old = id ? await getDocs(collection(db, "posts", pid, "foto")) : null, b = writeBatch(db);
-        old?.docs.forEach((d) => b.delete(d.ref));
-        fotos.forEach((f, i) => b.set(doc(db, "posts", pid, "foto", String(i).padStart(2, "0")), { i, data: f.data }));
+        const b = writeBatch(db), keep = new Set(images.map((g) => g.id));
+        images.forEach((g, i) => {
+          const ref = doc(db, "posts", pid, "foto", g.id);
+          if (g.data && loaded.get(g.id) !== g.data) b.set(ref, { i, data: g.data });
+          else if (loaded.has(g.id)) b.update(ref, { i });
+        });
+        loaded.forEach((_, oid) => { if (!keep.has(oid)) b.delete(doc(db, "posts", pid, "foto", oid)); });
         await b.commit();
       }
       toast("Konten disimpan.");
     }, "Simpan",
-    () => {
-      initEditor("f4"); drawFotos();
-      $("#pfile").onchange = async (e) => {
-        const files = [...e.target.files]; e.target.value = "";
-        for (const f of files) {
-          if (fotos.length >= 6) { toast("Maksimal 6 foto."); break; }
-          try { fotos.push({ data: await fitPhoto(f) }); drawFotos(); } catch (er) { toast(er.message); }
-        }
-      };
-      if (id) getDocs(collection(db, "posts", id, "foto")).then((s) => { fotos = [...s.docs.map((d) => d.data()).sort((a, b) => a.i - b.i).map((d) => ({ data: d.data })), ...fotos]; drawFotos(); })
-        .catch(() => { fotoOk = false; $("#pfile").disabled = true; toast("Foto lama tidak dapat dimuat; perubahan foto dinonaktifkan."); });
+    async () => {
+      let docs = [];
+      if (id) {
+        try { const s = await getDocs(collection(db, "posts", id, "foto")); docs = s.docs.map((d) => ({ id: d.id, ...d.data() })); docs.forEach((g) => loaded.set(g.id, g.data)); }
+        catch { fotoOk = false; toast("Gambar lama tidak dapat dimuat; gambar tidak akan diubah."); }
+      }
+      ed = await mountEditor("f4w", prepareContent(toEditable(x.konten_html), docs));
+      if (!ed.tiny) toast("TinyMCE belum terpasang; memakai editor sederhana (tanpa gambar baru).");
     });
 }
 

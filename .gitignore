@@ -31,3 +31,6 @@ ios/DerivedData/
 **/xcuserdata/
 .DS_Store
 *.bak-ui
+public/tinymce
+*.bak-ui
+*.bak-ui2
